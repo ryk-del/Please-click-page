@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Surprise</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+<style>
+    /* Reset & base styles */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body, html { height: 100%; font-family: 'Poppins', sans-serif; overflow-x: hidden; }
+    body { 
+        background: url('https://drive.google.com/uc?export=download&id=1l2wBDMIFkQT2syZ1TzRh10QNxHPHgqiT') no-repeat center center fixed;
+        background-size: cover;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+        position: relative;
+    }
+    .main-container { width: 100%; max-width: 500px; }
+
+    /* Valentine Text */
+    #valentine-text {
+        font-size: 2em;
+        color: white;
+        text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+        margin-bottom: 20px;
+    }
+
+    /* Main Picture */
+    #main-picture {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        border: 3px solid white;
+    }
+
+    /* Buttons */
+    .btn-container {
+        position: relative;
+        display: inline-block;
+        margin: 10px;
+    }
+    .btn {
+        padding: 15px 40px;
+        font-size: 1.2em;
+        font-weight: bold;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        z-index: 1;
+        position: relative;
+    }
+    .btn:hover { transform: scale(1.1); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+    #yes-btn { background-color: #4CAF50; color: white; }
+    #no-btn { background-color: #f44336; color: white; }
+
+    /* Sparkle animation behind buttons */
+    .sparkle {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: radial-gradient(circle, #fff, rgba(255,255,255,0));
+        border-radius: 50%;
+        pointer-events: none;
+        animation: sparkle 1s linear infinite;
+    }
+    @keyframes sparkle {
+        0% { transform: translate(0,0) scale(1); opacity:1; }
+        100% { transform: translate(calc(100px * var(--x)), calc(-50px * var(--y))) scale(0.5); opacity:0; }
+    }
+
+    /* Video container */
+    .video-container { display: none; flex-direction: column; align-items: center; }
+    video { width: 100%; max-width: 400px; border-radius: 15px; margin-bottom: 20px; }
+
+    /* Go Back button */
+    #back-btn {
+        background-color: #2196F3;
+        color: white;
+        padding: 15px 30px;
+        font-size: 1.2em;
+        border-radius: 10px;
+        cursor: pointer;
+        border: none;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #back-btn:hover { transform: scale(1.1); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+</style>
+</head>
+<body>
+<div class="main-container" id="main-page">
+    <div id="valentine-text">Will you be my Valentine?</div>
+    <img src="https://drive.google.com/uc?export=download&id=1awyhMZ5baFGwwJk-PZVcV7awGf2jZsEM" alt="Main Picture" id="main-picture">
+    <div>
+        <div class="btn-container"><button class="btn" id="yes-btn">Yes</button></div>
+        <div class="btn-container"><button class="btn" id="no-btn">No</button></div>
+    </div>
+    <!-- Background music -->
+    <audio id="bg-music" src="https://drive.google.com/uc?export=download&id=1uNKPpVbv0LE1WRm9srvCFikoSqsxFB5B" autoplay loop></audio>
+</div>
+
+<!-- Yes Video -->
+<div class="video-container" id="yes-container">
+    <video id="yes-video" src="https://drive.google.com/uc?export=download&id=1ScwTnfLMsjpXZWuAqaCZBqDmEXi6xWEv" controls autoplay></video>
+</div>
+
+<!-- No Video -->
+<div class="video-container" id="no-container">
+    <video id="no-video" src="https://drive.google.com/uc?export=download&id=1PqKE_P9kDHIDYV2V04mngTYsp91UiMyO" controls autoplay></video>
+    <button id="back-btn">Go Back</button>
+</div>
+
+<!-- Confetti library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+    const mainPage = document.getElementById('main-page');
+    const yesBtn = document.getElementById('yes-btn');
+    const noBtn = document.getElementById('no-btn');
+    const yesContainer = document.getElementById('yes-container');
+    const noContainer = document.getElementById('no-container');
+    const backBtn = document.getElementById('back-btn');
+    const bgMusic = document.getElementById('bg-music');
+
+    // Create subtle sparkles behind buttons
+    document.querySelectorAll('.btn-container').forEach(container => {
+        for (let i = 0; i < 5; i++) {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            sparkle.style.setProperty('--x', Math.random());
+            sparkle.style.setProperty('--y', Math.random());
+            container.appendChild(sparkle);
+        }
+    });
+
+    // Launch colorful confetti
+    function launchConfetti() {
+        const duration = 2 * 1000;
+        const animationEnd = Date.now() + duration;
+        const colors = ['#ff0a54','#ff477e','#ff7096','#ff85a1','#fbb1b1','#f9bec7','#f7cad0','#fffa65','#55efc4','#00cec9'];
+        (function frame() {
+            confetti({
+                particleCount: 7,
+                angle: Math.random() * 360,
+                spread: 100,
+                origin: { x: Math.random(), y: Math.random() - 0.2 },
+                colors: colors
+            });
+            if (Date.now() < animationEnd) {
+                requestAnimationFrame(frame);
+            }
+        })();
+    }
+
+    // Button event listeners
+    yesBtn.addEventListener('click', () => {
+        mainPage.style.display = 'none';
+        yesContainer.style.display = 'flex';
+        bgMusic.pause();
+        launchConfetti();
+    });
+
+    noBtn.addEventListener('click', () => {
+        mainPage.style.display = 'none';
+        noContainer.style.display = 'flex';
+        bgMusic.pause();
+    });
+
+    backBtn.addEventListener('click', () => {
+        noContainer.style.display = 'none';
+        mainPage.style.display = 'flex';
+        bgMusic.play();
+    });
+</script>
+</body>
+</html>
